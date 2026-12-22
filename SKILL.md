@@ -1,0 +1,98 @@
+---
+name: cod1-map-maker
+description: Build, script, compile and debug Call of Duty 1 (2003, CoD 1.x, IBSP v59) single-player maps end to end - .map generation, q3map/vis/flare, AI path bake, GSC level scripts, sound aliases and loadspec, .str files, flak panzers with crews, truck rides, Tiger tanks and the tank-hunter scene, friendly chains, objectives, speeches - plus measuring and cutting stock .bsp maps (burnville, dawnville, pavlov ...). Use whenever the user wants to create or fix a CoD1 / Call of Duty 2003 map, GSC script, q3map/flare compile, pathnode problem, or in-game bug in a CoD1 tools install. For Call of Duty 2 (iwmap 4, d3dbsp, iwd) use cod2-map-maker instead.
+---
+
+# CoD1 Map Maker
+
+Turns Claude into a Call of Duty 1 single-player level designer and scripter. Everything here was measured in a real
+CoD 1.3 + CoD Tools install: from seven custom maps, from the stock scripts in the paks, and by decoding the stock
+`.bsp` files.
+
+> **Golden rule: the tools lie by omission.** flare can stop without lighting anything, a bake can end without paths, a
+> loop can wait for a notify that already came. Every phase ends with a measurement.
+
+## References (read the one you need, do not guess)
+| File | When |
+|---|---|
+| `references/planning-interview.md` | before a new map: questions, plan template, length budget |
+| `references/build-order.md` | the order of work for a town, from brief to playtest |
+| `references/stock-map-anatomy.md` | the quality bar: measured burnville / dawnville / pavlov, texture kits |
+| `references/install-layout.md` | paks, folders, what lies where |
+| `references/map-format.md` | brush syntax, special shaders, required keys, worldspawn values |
+| `references/compile-pipeline.md` | q3map, vis, flare, bake; proofs and limits |
+| `references/ai-paths.md` | nodes, cover, repair order, giving goals |
+| `references/gsc-scripting.md` | `main()` order, language traps, spawning, chains, objectives, intro text |
+| `references/stock-modules.md` | which entity keys start which stock system |
+| `references/scripted-scenes.md` | flak crew, Tiger + tank hunters, truck ride, speech, survive-the-timer |
+| `references/gameplay-patterns.md` | zones, timed defence, regroup ring, watchdog, pacing |
+| `references/lighting-atmosphere.md` | stock fog, lamps, shadows, vclog |
+| `references/assets-sound-strings.md` | loadspec trap, `.str` naming, model names |
+| `references/bsp-reverse-engineering.md` | `.bsp` format, copying stock buildings |
+| `references/testing-visual-qa.md` | gates, starting the game, screenshot tour, flow test |
+| `references/pitfalls.md` | symptom -> cause -> fix |
+
+## Scripts (Python 3)
+| Script | Use |
+|---|---|
+| `scripts/bsp_inspect.py map.bsp [--box][--ents][--plan out.svg]` | measure any stock or own map |
+| `scripts/bsp_topview.py map.bsp out.jpg [box]` | shaded bird's-eye picture of a map (Pillow) |
+| `scripts/bsp_render.py map.bsp <Main> out views.json` | textured, lit pictures of a `.bsp` without starting the game (numpy, Pillow) |
+| `scripts/map_cut.py in.map out.map --box ... --to ... --yaw ...` | cut stock houses, place them rotated, textures locked; also a library |
+| `scripts/bsp_to_map.py map.bsp <Main> out.map` | rebuild a `.map` from a `.bsp` with solved texture positions |
+| `scripts/path_audit.py map.bsp` | unlinked, unreachable, one-way and overlapping nodes |
+| `scripts/bsplib.py` | library: brushes, triangles, entities of a `.bsp` |
+| `scripts/map_lint.py file.map` | bad brushes, missing keys, broken targets, node budget |
+| `scripts/gsccheck.py <Main> <map>` | unknown functions, wrong module paths, missing models/fx, names not in the map |
+| `scripts/aliascheck.py <Main> <map> <gsc...>` | aliases that would raise "unknown sound alias" |
+| `scripts/lightcheck.py map.bsp` | is the map really lit |
+| `scripts/cover_study.py map.bsp [out.json]` | how every cover node sits against the geometry (numpy) |
+| `scripts/cover_place.py map.bsp out.json` | finds cover positions by the stock rules (numpy) |
+
+## A level is these files
+```
+maps/<map>.map  .bsp                     geometry, light, visibility, paths
+maps/<map>.gsc  <map>_anim.gsc  <map>_fx.gsc
+soundaliases/<own name>.csv              own rows (in a pk3)
+localizedstrings/<lang>/<word>.str       in localized_<lang>_pakN.pk3
+levelshots/<map>.dds
+```
+
+## Workflow
+0. **Plan** (plan mode for a new map): interview, wishes mapped to stock functions, plan with gates, approval.
+1. **Measure the model map** with `bsp_inspect.py`: size, texture kit, node spacing, prop counts, exact entity keys.
+2. **Parts:** cut stock houses with `map_cut.py` from `Main/maps/dawnville.map` (original source, ships with the CoD Tools).
+   Hand-built box houses never pass next to them.
+3. **Generate** the `.map` from Python (never by hand and generator both). Compute each z from the real ground triangle.
+4. **Lint**: `map_lint.py` 0 errors.
+5. **Compile**: q3map -> vis -> flare -> bake, each with its proof. Bake log: 0 `in solid`, 0 `no connections`; `path_audit.py`: 0 unreachable.
+6. **Script** on the stock skeleton; `gsccheck.py` and `aliascheck.py` 0 errors; one normal load.
+7. **Pictures** of every place, inside and outside: first `bsp_render.py`, then in the game. Look at each one; fix; repeat.
+8. **Flow test** with an automatic player: last line reached, counts equal the brief.
+9. **Hand over**, take the user's list, fix every item, repeat the gates.
+
+## Hard rules
+### Map
+- Nine numbers after the shader on each face. CRLF. ASCII. Convex brushes only.
+- Alpha cards never seal the map: caulk shell behind them. Caulk never on brush entities.
+- `misc_mg42` needs `weaponinfo`, `script_vehicle` needs `vehicletype`, a scripted door needs `spawnflags 1`, a `trigger_use`
+  needs an origin brush.
+- Player border: bent, short `clipplayer` pieces 168 high; the view closed by terrain, tree-line cards and fog.
+- Put MGs, lamps and crates on measured heights. Compare the picture, not the number, before you call it done.
+
+### AI
+- Nodes 64-128 u apart (stock median 67), every fourth a cover node, at most 2048.
+- Every loop that gives goals must notice when nothing moves and give up.
+- Keep 12-16 enemies alive, count kills, never retry a failed `dospawn` in a tight loop (actor pool about 48).
+- Friendly chain before any `setgoalentity(level.player)`.
+
+### Script
+- `level.player` exists after `maps\_load::main()`. Modules like `_panzer`, `_bombs`, `_mg42`, `_truck` must be started by you.
+- Flags with every notify. A `wait` in every branch of every loop.
+- Look up each function, alias, model and animation in the paks before you write it. Briefs invent names.
+- Every scripted scene has a time limit and a fallback, so the mission can never lock.
+
+## Communicating
+- Report numbers and what the pictures show; say what was not tested. Length and fun need a human player.
+- Do not push, publish or shut down anything unless the user asks for it. Stock geometry, scripts and sounds are
+  Activision content: never publish them as your own files.

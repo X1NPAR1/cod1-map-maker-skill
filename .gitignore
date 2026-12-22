@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.bsp
+*.map
+*.pk3
+*.jpg
