@@ -66,3 +66,51 @@ Every 5 s compare the positions of friendlies with a goal. Less than 24 u in 15 
 | finale | 20% | armour, clock, waves |
 | ending | 5% | regroup, speech, music, fade |
 Plan about 80-110 enemies in total, never more than 14 alive. Autosave after each breather, not in a fight.
+
+## Soldier loop / asker dongusu (`templates/reinforcement_loop.gsc`)
+When the brief says "soldier loop", "asker dongusu", "reinforcements" or "never fewer than 4 of us", use this without asking:
+- 7 friendly soldiers at the start (leader included), minimum 4 alive, one new man every 2 s until 4 are alive again, for the whole mission.
+- He spawns 350-1500 u from the player at a point the player cannot see (three traces: feet, chest, head) and with no German within 450 u, then RUNS to a
+  free cover node 90-480 u around the player. If no hidden point is free, the loop waits and tries again; it never spawns in view.
+- Scene actors (tank hunters) get `.sayilmaz = true` so they do not count. Stop it with `level notify ("asker_dongusu_dur")` before the ending.
+- The generator writes the points: every ~400 u behind houses and walls, on ground that belongs to the main path network.
+
+## Medkit drops (user rule: apply on every map unless told otherwise)
+Every German that dies has a **25 %** chance to drop **medium** health (`item_health`, not `_small` / `_large`). Of those that drop,
+**20 %** drop two and **80 %** drop one. `precacheItem ("item_health")`; start on every spawned man, MG gunners too:
+```
+health_drop ()
+{
+	self waittill ("death");
+	if (!isdefined (self) || randomint (100) >= 25)
+		return;
+	count = 1;
+	if (randomint (100) < 20)
+		count = 2;
+	for (k = 0; k < count; k++)
+		spawn ("item_health", self.origin + (k * 22, k * 14, 12));
+}
+```
+The player starts with full health and ammunition: `setnormalhealth (1)` and `givemaxammo`.
+
+## Vehicle collision: `script_vehicle_collmap` (stock method, measured in 21 stock maps)
+A `script_vehicle` is NOT solid by itself: the player walks through it. Never hide clip brushes under a parked truck and move them in by
+script; that traps or launches the player. Every stock map that uses a vehicle model has one extra brush entity per **model**:
+```
+{ "classname" "script_vehicle_collmap"   "targetname" "xmodel/vehicle_german_truck"   <brushes around the world origin> }
+```
+The engine attaches it to every vehicle with that model, moving or parked. Brushes are in the model's own axes (x forward, origin 0 0 0).
+- `vehicle_german_truck` (chateau `*143`), as `x0 y0 z0  x1 y1 z1`: bed floor `-145 -44 24  4 45 47`, sides `-145 40 45  4 45 90` and
+  `-145 -44 47  4 -39 90`, cab `1 -44 4  51 45 92`, engine `51 -44 4  121 45 72`, axle `-105 -44 1  -61 45 24`, tailgate
+  `-147 -39 40  -145 40 70`. Texture `common/clip_nosight` (bed) and `common/clip_nosight_metal` (cab). Leave the tailgate out when the
+  player must walk out of the bed; with it a jump is needed.
+- `vehicle_tank_tiger_camo` (dawnville `*137`): hull `-120 -88 0  136 88 64`, deck `-120 -72 64  104 74 86`, turret `-66 -52 86  78 54 124`,
+  barrel `78 -6 96  252 10 114`.
+- Place the vehicle in the map (`script_vehicle` + `vehicletype` + `model`) and `getent` it, as stock does. When it has parked and the riders are
+  out, call `truck disconnectpaths();`.
+- `tag_player` sits a few units BELOW the bed floor. Before `unlink`, compute the point on the floor (local z 50) and set the player there, or the
+  player is stuck in the brush. Test it with real key input: stand, walk back, drop off, then try to walk in from outside.
+
+## Intro text (stock `maps\_introscreen`)
+Not `iprintlnbold`. Three `newHudElem` lines on black: x 320, y 260 / 290 / 320, `alignX "center"`, `alignY "middle"`, `fontScale 1.75`, `sort`
+above the black one, controls frozen. Stock: text fades in 1.2 s, waits 1 s, black fades 1.5 s, then the text fades 1.5 s. Lines: place, date, time or name.

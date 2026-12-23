@@ -16,6 +16,9 @@ CoD 1.3 + CoD Tools install: from seven custom maps, from the stock scripts in t
 | File | When |
 |---|---|
 | `references/planning-interview.md` | before a new map: questions, plan template, length budget |
+| `templates/reinforcement_loop.gsc` | **Soldier loop ("asker dongusu")**: squad starts with N (default 7); whenever fewer than MIN (default 4) live, one man every 2 s spawns unseen nearby and runs to cover by the player |
+| `references/enemy-spawning.md` | **When, where and how Germans spawn** in the stock levels (876 pairs measured): distance, hidden share, runs, refill, kill spawners |
+| `scripts/spawn_study.py` | Measures those numbers for any .bsp, stock or your own |
 | `references/build-order.md` | the order of work for a town, from brief to playtest |
 | `references/stock-map-anatomy.md` | the quality bar: measured burnville / dawnville / pavlov, texture kits |
 | `references/install-layout.md` | paks, folders, what lies where |
@@ -31,6 +34,7 @@ CoD 1.3 + CoD Tools install: from seven custom maps, from the stock scripts in t
 | `references/bsp-reverse-engineering.md` | `.bsp` format, copying stock buildings |
 | `references/testing-visual-qa.md` | gates, starting the game, screenshot tour, flow test |
 | `references/pitfalls.md` | symptom -> cause -> fix |
+| `references/quality-gates.md` | **Always, for every map:** checks to run, planting, solid vehicles, soldier behaviour, explosions, scenes, how to test |
 
 ## Scripts (Python 3)
 | Script | Use |
@@ -46,6 +50,13 @@ CoD 1.3 + CoD Tools install: from seven custom maps, from the stock scripts in t
 | `scripts/gsccheck.py <Main> <map>` | unknown functions, wrong module paths, missing models/fx, names not in the map |
 | `scripts/aliascheck.py <Main> <map> <gsc...>` | aliases that would raise "unknown sound alias" |
 | `scripts/lightcheck.py map.bsp` | is the map really lit |
+| `scripts/float_check.py map.bsp` | walls, pieces and props that do not touch the ground (gate: 0) |
+| `scripts/wall_check.py map.bsp boxes.json` | houses that lack a wall (gate: 0) |
+| `scripts/caulk_check.py map.bsp [--json f]` | caulk / nodraw faces the player can see (gate: 0) |
+| `scripts/vehicle_check.py map.bsp` | vehicles that soldiers can walk through (gate: 0) |
+| `scripts/prop_drop.py map.bsp <Main> [--json f]` | how far each prop must move to stand on the surface below it |
+| `scripts/xmodel_bounds.py` | real foot and size of a model |
+| `scripts/prop_rest.py` | how each prop rests on its support |
 | `scripts/cover_study.py map.bsp [out.json]` | how every cover node sits against the geometry (numpy) |
 | `scripts/cover_place.py map.bsp out.json` | finds cover positions by the stock rules (numpy) |
 
@@ -73,6 +84,8 @@ levelshots/<map>.dds
 
 ## Hard rules
 ### Map
+- Run every gate in `references/quality-gates.md` after each geometry change: no missing walls, bare faces, floating pieces or walk-through vehicles.
+- Plant the map: grass at walls and in yards, shrubs, trees inside and outside the border. Bare ground is an unfinished map.
 - Nine numbers after the shader on each face. CRLF. ASCII. Convex brushes only.
 - Alpha cards never seal the map: caulk shell behind them. Caulk never on brush entities.
 - `misc_mg42` needs `weaponinfo`, `script_vehicle` needs `vehicletype`, a scripted door needs `spawnflags 1`, a `trigger_use`
@@ -81,6 +94,8 @@ levelshots/<map>.dds
 - Put MGs, lamps and crates on measured heights. Compare the picture, not the number, before you call it done.
 
 ### AI
+- Attackers move from cover to cover, facing the player. Friends change cover only when hurt or flanked. 1-3 Germans in every house.
+- Explosions damage everybody by distance, shielded men included.
 - Nodes 64-128 u apart (stock median 67), every fourth a cover node, at most 2048.
 - Every loop that gives goals must notice when nothing moves and give up.
 - Keep 12-16 enemies alive, count kills, never retry a failed `dospawn` in a tight loop (actor pool about 48).

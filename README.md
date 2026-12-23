@@ -39,6 +39,7 @@ The rules in it were **measured in a real CoD 1.3 + CoD Tools install**: from se
 | File | Topic |
 |---|---|
 | `SKILL.md` | Workflow, hard rules, index |
+| `templates/reinforcement_loop.gsc` | Squad reinforcement script: men spawn unseen and run to cover |
 | `references/planning-interview.md` | Questions before a new map |
 | `references/build-order.md` | The order of work for a town |
 | `references/stock-map-anatomy.md` | How the stock towns are built, in numbers |
@@ -53,6 +54,8 @@ The rules in it were **measured in a real CoD 1.3 + CoD Tools install**: from se
 | `references/lighting-atmosphere.md` | Fog, lamps, shadows, vclog |
 | `references/assets-sound-strings.md` | Sound alias loadspec, `.str` files, models |
 | `references/bsp-reverse-engineering.md` | The IBSP v59 format |
+| `references/enemy-spawning.md` | When, where and how enemies spawn in the stock levels, measured |
+| `references/quality-gates.md` | Checks to run on every map: walls, floating pieces, planting, solid vehicles, soldier behaviour, scenes |
 | `references/testing-visual-qa.md` | Gates, pictures, flow test |
 | `references/pitfalls.md` | Symptom → cause → fix |
 
@@ -64,6 +67,10 @@ The rules in it were **measured in a real CoD 1.3 + CoD Tools install**: from se
 | `bsp_topview.py`, `bsp_inspect.py` | Bird's-eye picture and numbers of a map |
 | `path_audit.py` | Unlinked, unreachable, one-way and overlapping nodes |
 | `cover_study.py`, `cover_place.py` | Measure and place cover nodes |
+| `wall_check.py`, `caulk_check.py`, `float_check.py` | Missing walls, bare faces, floating pieces |
+| `prop_drop.py`, `prop_rest.py`, `xmodel_bounds.py` | Put every prop on the real surface below it |
+| `vehicle_check.py` | Vehicles that soldiers could walk through |
+| `spawn_study.py` | Measures enemy spawning in any map |
 | `map_lint.py`, `gsccheck.py`, `aliascheck.py`, `lightcheck.py` | Checks before and after a compile |
 | `bsplib.py` | `.bsp` reader used by the others |
 

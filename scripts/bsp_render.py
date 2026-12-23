@@ -60,7 +60,7 @@ class Files(object):
         return None
 
     def shader_maps(self):
-        out = {}
+        out, self.valpha = {}, set()
         for n in [k for k in self.idx if k.startswith('scripts/') and k.endswith('.shader')]:
             depth, name = 0, None
             for l in self.read(n).decode('latin-1').splitlines():
@@ -71,6 +71,8 @@ class Files(object):
                     depth -= 1
                 elif depth == 0 and l:
                     name = l.lower().replace('\\', '/')
+                elif depth == 2 and re.match(r'alphagen\s+vertex', l, re.I) and name:
+                    self.valpha.add(name)
                 elif depth == 2:
                     m = re.match(r'(?:clamp)?map\s+(textures/\S+|[a-z_0-9]+/\S+)', l, re.I)
                     if m and name not in out:
@@ -80,8 +82,10 @@ class Files(object):
 
 def load_textures(b, fs):
     sm = fs.shader_maps()
+    va = []
     tex = []
     for s in b.shaders:
+        va.append('textures/' + s.lower() in fs.valpha and ('/ground/' in s or '/road/' in s) and '@' not in s)
         if s.lower().startswith('common/') or s.lower().startswith('sky/'):
             tex.append(None)
             continue
@@ -92,14 +96,14 @@ def load_textures(b, fs):
         if max(im.size) > 256:
             im = im.resize((max(1, im.size[0] // 2), max(1, im.size[1] // 2)))
         tex.append(np.asarray(im, np.float32))
-    return tex
+    return tex, va
 
 
 class Scene(object):
     def __init__(self, path, main, full=False):
         b = self.b = bsplib.load(path)
         fs = Files(main)
-        self.tex = load_textures(b, fs)
+        self.tex, self.va = load_textures(b, fs)
         d = b._d
         n = b.num_verts
         v = np.frombuffer(d, np.uint8, n * 44, b._vert_off).reshape(n, 44)
@@ -107,6 +111,7 @@ class Scene(object):
         self.P, self.UV, self.LM = f[:, 0:3].copy(), f[:, 3:5].copy(), f[:, 5:7].copy()
         ln, off = b._lu[1][1], b._lu[1][0]
         k = ln // 786432
+        self.VA = v[:, 43].astype(np.float32) / 255
         self.lm = np.frombuffer(d, np.uint8, k * 786432, off).reshape(k, 512, 512, 3).astype(np.float32) if k and not full else None
         ents = [dict(re.findall(r'"([^"]*)" "([^"]*)"', e)) for e in re.findall(r'\{([^}]*)\}', b.entity_text)]
         off = {}
@@ -166,13 +171,13 @@ class Scene(object):
             if tx is None and not n.startswith('sky/'):
                 continue
             alpha = isinstance(tx, np.ndarray) and tx[..., 3].min() < 250
-            soft = alpha and ('decal' in n or 'trans' in n or 'sfx' in n or 'glass' in n)
-            order.append((2 if soft else 1 if alpha else 0, i, alpha, soft))
+            soft = self.va[s] or alpha and ('decal' in n or 'trans' in n or 'sfx' in n or 'glass' in n)
+            order.append((1.5 if self.va[s] else 2 if soft else 1 if alpha else 0, i, alpha, soft))
         order.sort(key=lambda o: o[0])
         for _, i, alpha, soft in order:
             t = self.T[i]
             P = self.P[t].astype(float)
-            at = np.concatenate([self.UV[t], self.LM[t]], 1).astype(float)
+            at = np.concatenate([self.UV[t], self.LM[t], self.VA[t][:, None]], 1).astype(float)
             if top:
                 sx, sy = (P[:, 0] - x0) * k, (y1 - P[:, 1]) * k
                 poly = [(sx[j], sy[j], zmax - P[j, 2], at[j], 1.0) for j in range(3)]
@@ -251,7 +256,7 @@ class Scene(object):
             g = np.clip(z / 14000, 0, .7)[:, None]
             rgb = rgb * (1 - g) + np.array((150, 160, 175)) * g
         if soft:
-            al = px[:, 3:] / 255
+            al = uv[:, 4:5] if self.va[s] else px[:, 3:] / 255
             img[Yi, Xi] = img[Yi, Xi] * (1 - al) + rgb * al
             return
         if alpha:

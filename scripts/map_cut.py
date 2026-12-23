@@ -149,6 +149,70 @@ class Brush(object):
         return '\r\n'.join(l + ['}'])
 
 
+def winding(pl, i, big=70000.0):
+    """polygon of face i of a brush given as [(n, d)] with n outward"""
+    n, d = pl[i]
+    a = max(range(3), key=lambda k: abs(n[k]))
+    up = (1.0, 0, 0) if a == 2 else (0, 0, 1.0)
+    k = dot(up, n)
+    up = [up[j] - k * n[j] for j in range(3)]
+    l = dot(up, up) ** .5
+    up = [v / l for v in up]
+    r = (up[1] * n[2] - up[2] * n[1], up[2] * n[0] - up[0] * n[2], up[0] * n[1] - up[1] * n[0])
+    w = [[n[j] * d + big * (sx * r[j] + sy * up[j]) for j in range(3)] for sx, sy in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+    for q, (m, e) in enumerate(pl):
+        if q == i or not w:
+            continue
+        ds = [dot(m, p) - e for p in w]
+        o = []
+        for j, p in enumerate(w):
+            b, db = w[(j + 1) % len(w)], ds[(j + 1) % len(w)]
+            if ds[j] <= 0.01:
+                o.append(p)
+            if (ds[j] < -0.01 and db > 0.01) or (ds[j] > 0.01 and db < -0.01):
+                t = ds[j] / (ds[j] - db)
+                o.append([p[c] + t * (b[c] - p[c]) for c in range(3)])
+        w = o if len(o) > 2 else []
+    return w
+
+
+def area(w):
+    s = [0.0, 0.0, 0.0]
+    for a, b in zip(w[1:], w[2:]):
+        u, v = [a[i] - w[0][i] for i in range(3)], [b[i] - w[0][i] for i in range(3)]
+        for i in range(3):
+            s[i] += u[(i + 1) % 3] * v[(i + 2) % 3] - u[(i + 2) % 3] * v[(i + 1) % 3]
+    return dot(s, s) ** .5 / 2
+
+
+def clean(b, eps=0.35):
+    """Drop near-duplicate planes and sliver faces. Brushes recovered from a .bsp often hold several copies of
+    one plane that differ in the last digit; q3map then prints 'duplicate plane' or HANGS after writing the .prt.
+    Returns a new Brush, or None when nothing solid is left."""
+    f, pl = list(b.faces), [plane_of(q[0]) for q in b.faces]
+    i = 0
+    while i < len(f):                                    # near-duplicates: keep the first
+        for j in range(i):
+            if dot(pl[i][0], pl[j][0]) > .9985:
+                w = winding(pl[:i] + pl[i + 1:], j if j < i else j - 1) or winding(pl, i)
+                if not w or max(abs(dot(pl[i][0], p) - pl[i][1]) for p in w) < eps:
+                    del f[i], pl[i]
+                    i -= 1
+                    break
+        i += 1
+    while True:                                          # slivers: remove the smallest one, then look again
+        a = [area(w) if w else 0.0 for w in (winding(pl, k) for k in range(len(f)))]
+        if len(f) < 4 or not a:
+            return None
+        k = min(range(len(f)), key=lambda q: a[q])
+        if a[k] >= .5:
+            break
+        if len(f) == 4:
+            return None
+        del f[k], pl[k]
+    return Brush(f)
+
+
 class Patch(object):
     def __init__(self, kind, shader, head, rows):
         self.kind, self.shader, self.head, self.rows = kind, shader, head, rows   # rows of [x y z u v r g b a 0]
