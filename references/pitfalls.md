@@ -162,13 +162,23 @@ reads as a driver losing control.
 - A picture taken in the first second after an explosion shows only fire. Take another 3-4 s later and log how far the wreck moved.
 
 ### Measured in the last-stand round of `corvelle`
-- **A tank must be seen to explode.** Stock `_tank::kill` plays its effect at the tank's **origin**: on the ground, inside the hull. The `_camo_d`
-  model looks intact, so the player says "it only dies". Keep the stock death and add effects **above the hull**, nothing else:
-  `explosion1.efx` at +78 and `tank_explosion.efx` at +104 at once, a second `explosion1` over the engine 0.35 s later, `earthquake`, sound.
-  Then fire: `fx/fire/fireheavysmoke.efx` over the engine (+58) every 0.2 s and behind the hatch (+96) every 0.4 s, `firesmoke_col2.efx` every
-  0.6 s. Effects never move the wreck (measured 0.00); only a solid brush does.
+- **"The tank burns but never becomes a wreck": it never died.** `dodamage (200000, origin)` hardly touches a `script_vehicle` (measured: health
+  100000 -> 99000), so `"death"` never comes and stock `_tank::kill` waits for ever: no wreck model, no death animation. Kill it like dawnville:
+  `radiusDamage (tank.origin, 2, tank.health + 5000, tank.health + 5000)`. Check with a log line: health below 0 **and** `self.model` is the `_d` model.
+- **Wreck model:** `vehicle_tank_PanzerIV_camo_d` has almost the same skin as the live camouflage tank. `vehicle_tank_PanzerIV_d` is the burnt one:
+  precache it and set `self.deathmodel` before the kill.
+- **Stock kill ends in `freevehicle ()`, about 0.4 s later. That ends every thread that runs on the vehicle** and script references become
+  undefined; the wreck stays visible and solid (top 128 above its origin). Start fire, damage and later steps with `level thread`, and pass the
+  place and angles, not the vehicle.
+- **Look of the explosion:** `explosion1.efx` at +78 and `tank_explosion.efx` at +104 at once, a second `explosion1` over the engine 0.35 s later,
+  `earthquake`, sound. Then `fx/fire/fireheavysmoke.efx` over the engine (+58) every 0.2 s and behind the hatch (+96) every 0.4 s,
+  `firesmoke_col2.efx` every 0.6 s. Effects never move the wreck; only a solid brush does.
+- **A tank gun that destroys a building:** stop the tank, `setturrettargetent`, wait for `"turret_on_target"` (with a time limit), 1-2 s of aiming,
+  `notify ("turret_fire")`. The building goes down after `distance / projectileSpeed` (`weapons/sp/PanzerIV_Turret`: 10000), with fireballs at the
+  hit point of a `bullettrace` from `tag_flash`. A fixed delay while the tank drives looks unrelated to the shot.
 - **Fire played every 0.5 s and high above the deck floats in the air as separate balls.** Play it low and every 0.2 s.
-- `metal_b.efx` throws `xmodel` chunks. Playing it a second time went over the limit of 2045 visible models. The stock death already plays it once.
+- `metal_b.efx` throws `xmodel` chunks. In a dense map it went over the limit of 2045 visible models: set `self.deathfx` to an effect
+  without models before the kill.
 - Read the `.efx` (it is text: count, life, size, model) before choosing an effect by its name.
 - **`allowstand (false)` + `allowcrouch (false)` on a linked player ends the game**: "All stances disallowed for linked player". Before you throw the
   player to the ground, check that no scene or camera has linked him.

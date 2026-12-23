@@ -116,7 +116,7 @@ levelshots/<map>.dds
 ### Script
 - **Stock first.** Read the stock function to the end and use it unchanged before you build your own effect, death, door or vehicle scene.
 - **Never move a solid brush into a vehicle**: the engine lifts the vehicle. Stock wrecks are solid by themselves.
-- **A destroyed tank must visibly explode:** stock death plus own fireballs and fire above the hull (`references/pitfalls.md`).
+- **A destroyed tank must visibly explode and turn into its burnt `_d` model:** `radiusDamage`, not `dodamage` (`references/pitfalls.md`).
 - **A defended house has a guard at every broken door**, a man at the windows and at each MG. Log it, look at it.
 - Read `getaiarray ()` again after every `wait`; a dead man in an old list stops the script.
 - **Measure before you blame:** log one number, change one thing, measure again.
