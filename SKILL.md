@@ -16,6 +16,7 @@ CoD 1.3 + CoD Tools install: from seven custom maps, from the stock scripts in t
 | File | When |
 |---|---|
 | `references/lessons-first-time-right.md` | **Before planning any map:** mistakes of a finished city map, when to prevent each one, the order to work in |
+| `references/test-matrix.md` | **While planning and before every hand-over:** each playtest complaint of two maps with prevention, test and pass mark; the automatic player |
 | `references/planning-interview.md` | before a new map: questions, plan template, length budget |
 | `templates/reinforcement_loop.gsc` | **Soldier loop ("asker dongusu")**: squad starts with N (default 7); whenever fewer than MIN (default 4) live, one man every 2 s spawns unseen nearby and runs to cover by the player |
 | `references/enemy-spawning.md` | **When, where and how Germans spawn** in the stock levels (876 pairs measured): distance, hidden share, runs, refill, kill spawners |
@@ -54,6 +55,8 @@ CoD 1.3 + CoD Tools install: from seven custom maps, from the stock scripts in t
 | `scripts/float_check.py map.bsp` | walls, pieces and props that do not touch the ground (gate: 0) |
 | `scripts/wall_check.py map.bsp boxes.json` | houses that lack a wall (gate: 0) |
 | `scripts/caulk_check.py map.bsp [--json f]` | caulk / nodraw faces the player can see (gate: 0) |
+| `scripts/coplanar_check.py x.map` | visible faces of two brushes on one plane: flicker, nested boards (gate: 0) |
+| `scripts/border_check.py x.bsp --map x.map` | can the player walk out; invisible walls in open ground (gate: closed, only road exits) |
 | `scripts/vehicle_check.py map.bsp` | vehicles that soldiers can walk through (gate: 0) |
 | `scripts/prop_drop.py map.bsp <Main> [--json f]` | how far each prop must move to stand on the surface below it |
 | `scripts/xmodel_bounds.py` | real foot and size of a model |
@@ -80,7 +83,8 @@ levelshots/<map>.dds
 5. **Compile**: q3map -> vis -> flare -> bake, each with its proof. Bake log: 0 `in solid`, 0 `no connections`; `path_audit.py`: 0 unreachable.
 6. **Script** on the stock skeleton; `gsccheck.py` and `aliascheck.py` 0 errors; one normal load.
 7. **Pictures** of every place, inside and outside: first `bsp_render.py`, then in the game. Look at each one; fix; repeat.
-8. **Flow test** with an automatic player: last line reached, counts equal the brief.
+8. **Flow test** with an automatic player: last line reached, counts equal the brief. Test phase by phase, then once from start to end, and play
+   each scene in every order a human can choose (`references/test-matrix.md`, section 6).
 9. **Hand over**, take the user's list, fix every item, repeat the gates.
 
 ## Hard rules
@@ -92,12 +96,18 @@ levelshots/<map>.dds
 - `misc_mg42` needs `weaponinfo`, `script_vehicle` needs `vehicletype`, a scripted door needs `spawnflags 1`, a `trigger_use`
   needs an origin brush.
 - Player border: bent, short `clipplayer` pieces 168 high; the view closed by terrain, tree-line cards and fog.
+- Walls are tidy: straight, aligned to one grid, one height, following the ground without steps, unbroken from corner to corner. A gap is a
+  road or a gate about 120 wide with a pillar on both sides. No half-height ends, no loose short pieces.
 - Put MGs, lamps and crates on measured heights. Compare the picture, not the number, before you call it done.
 
 ### AI
 - Attackers move from cover to cover, facing the player. Friends change cover only when hurt or flanked. 1-3 Germans in every house.
 - Explosions damage everybody by distance, shielded men included.
 - Nodes 64-128 u apart (stock median 67), every fourth a cover node, at most 2048.
+- **Cover paths are part of every map, never optional.** Before a map is shown: `node_cover_left/right` at every building corner, doorway
+  and wall end; `node_cover_stand/crouch` on both sides of every low wall, sandbag, log pile and sill; plain `node_pathnode` between them and
+  behind each group. Checklist in `references/ai-paths.md`, "Cover checklist for every map".
+- Troops that land or arrive do so away from the objective and come in from wall to wall, holding a cover node on each row.
 - Every loop that gives goals must notice when nothing moves and give up.
 - Keep 12-16 enemies alive, count kills, never retry a failed `dospawn` in a tight loop (actor pool about 48).
 - Friendly chain before any `setgoalentity(level.player)`.

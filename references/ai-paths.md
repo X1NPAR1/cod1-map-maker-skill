@@ -25,6 +25,23 @@ copy/generate nodes -> grid fill -> door mouths -> wall margin -> remove isolate
 engine's list of rejected nodes, fix the cause in the generator, bake again**. "in solid" and "no
 connections" depend on line of sight, so the engine is the only judge. A typical map needs 4-6 rounds.
 
+## Cover checklist for every map (user rule, do it unasked)
+| Place | Nodes |
+|---|---|
+| Building corner, each of the two faces | `node_cover_left` / `node_cover_right`, the matching side |
+| Door and gate, both sides | one left and one right node, plus a plain node in the opening and on each side of it |
+| End of a wall higher than 60 | left / right |
+| Low wall 40-59 high | `node_cover_stand` on BOTH sides, every 65-75 u along the whole wall |
+| Low wall, sandbag, sill 29-39 high | `node_cover_crouch` on both sides |
+| Tree, hedge, bush | `node_concealment_*` facing the enemy |
+| Everywhere else | plain nodes 64-128 u apart, one behind every cover group |
+
+Count the result per area. A wall or corner in a fight area without a cover node is an error, and so is a cover node that `path_audit.py`
+lists as unlinked or unreachable. Every direction the enemy comes from needs covers that face it.
+
+**Arrival (Pathfinder style):** land or unload the squad 1000-1400 u from the objective. Put rows of straight stone walls 46 high across the
+way, 200-300 u apart. Each man runs to a free cover node on the next row that faces the enemy, holds 2-4 s, then takes the next row.
+
 ## Giving goals to AI (the golden rule)
 > Every loop that repeats a goal must measure progress and give the goal up when there is none.
 

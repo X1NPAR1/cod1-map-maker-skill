@@ -2,7 +2,7 @@
 
 A Claude Code skill that turns Claude into a working **Call of Duty 1 single-player level designer and scripter**. It covers the whole pipeline: `.map` geometry, q3map / vis / flare, the AI path bake, GSC level scripts, sound aliases, strings, flak panzer crews, truck rides, Tiger tanks and testing.
 
-The rules in it were **measured in a real CoD 1.3 + CoD Tools install**: from seven custom maps, the stock scripts and the decoded stock `.bsp` files. Where something is advice rather than a measurement, the text says so.
+The rules in it were **measured in a real CoD 1.3 + CoD Tools install**: from eight custom maps, the stock scripts and the decoded stock `.bsp` files. Where something is advice rather than a measurement, the text says so.
 
 > Companion agent: [cod1-map-maker-agent](https://github.com/X1NPAR1/cod1-map-maker-agent)
 >
@@ -56,6 +56,7 @@ The rules in it were **measured in a real CoD 1.3 + CoD Tools install**: from se
 | `references/bsp-reverse-engineering.md` | The IBSP v59 format |
 | `references/enemy-spawning.md` | When, where and how enemies spawn in the stock levels, measured |
 | `references/lessons-first-time-right.md` | Mistakes of a finished city map, when to prevent each one, order of work |
+| `references/test-matrix.md` | Every playtest complaint of two maps: how to prevent it, which test proves it, the automatic player |
 | `references/quality-gates.md` | Checks to run on every map: walls, floating pieces, planting, solid vehicles, soldier behaviour, scenes |
 | `references/testing-visual-qa.md` | Gates, pictures, flow test |
 | `references/pitfalls.md` | Symptom → cause → fix |
@@ -69,6 +70,7 @@ The rules in it were **measured in a real CoD 1.3 + CoD Tools install**: from se
 | `path_audit.py` | Unlinked, unreachable, one-way and overlapping nodes |
 | `cover_study.py`, `cover_place.py` | Measure and place cover nodes |
 | `wall_check.py`, `caulk_check.py`, `float_check.py` | Missing walls, bare faces, floating pieces |
+| `coplanar_check.py`, `border_check.py` | Flickering faces on one plane; ways out of the map and invisible walls |
 | `prop_drop.py`, `prop_rest.py`, `xmodel_bounds.py` | Put every prop on the real surface below it |
 | `vehicle_check.py` | Vehicles that soldiers could walk through |
 | `spawn_study.py` | Measures enemy spawning in any map |

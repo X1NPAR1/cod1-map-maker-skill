@@ -41,6 +41,36 @@ def read(path):
     return ents, nodes, links
 
 
+def weights(f):
+    d=open(f,'rb').read(); ln,off=struct.unpack_from('<ii',d,8+31*8); b=d[off:off+ln]; n=struct.unpack_from('<H',b,4)[0]; o=6; L=[]
+    for _ in range(n):
+        c=struct.unpack_from('<H',b,o)[0]; L.append([struct.unpack_from('<Hf',b,o+2+6*k) for k in range(c)]); o+=2+6*c
+    return L
+def identify(O, L, tol=4.):
+    """The engine sorts the nodes by type (unstable sort), so path lump index != entity index. Each link stores its length: every lump
+    index is identified by the lengths to its known neighbours. Returns [entity index or -1]."""
+    N=len(O); B=[dict() for _ in L]
+    for i,l in enumerate(L):
+        for j,w in l: B[i][j]=w; B[j].setdefault(i,w)
+    iyi=lambda i: sum(abs(math.dist(O[i],O[j])-w)<tol for j,w in B[i].items())
+    q=[-1]*N; bil={i for i in range(N) if B[i] and iyi(i)>=max(2,.5*len(B[i]))}
+    while 1:                                             # drop inconsistent seeds
+        k={i for i in bil if sum(abs(math.dist(O[i],O[j])-w)<tol for j,w in B[i].items() if j in bil)>=max(1,.8*sum(j in bil for j in B[i]))}
+        if k==bil: break
+        bil=k
+    for i in bil: q[i]=i
+    bos=set(range(N))-bil; deg=True; son=False
+    while deg or not son:
+        if not deg: son=True
+        deg=False
+        for i in sorted((i for i in range(N) if q[i]<0),key=lambda i:-sum(q[j]>=0 for j in B[i])):
+            k=[(O[q[j]],w) for j,w in B[i].items() if q[j]>=0]
+            if len(k)<(3 if sum(v<0 for v in q)>.02*N and not son else 1): continue
+            s=sorted((sum(min(abs(math.dist(O[e],P)-w),50) for P,w in k)/len(k),e) for e in bos)[:2]
+            if s and s[0][0]<tol and (len(s)<2 or s[1][0]>s[0][0]+1): q[i]=s[0][1]; bos.discard(s[0][1]); deg=True
+    return q
+
+
 def org(e):
     return tuple(float(v) for v in e.get('origin', '0 0 0').split())
 
@@ -69,6 +99,11 @@ def main():
     if len(links) != len(nodes):
         print('the entity text and the path lump differ: bake again')
         return 1
+    pos = [org(e) for e in nodes]
+    q = identify(pos, weights(a[0]))
+    rest = [i for i in range(len(nodes)) if i not in set(q)]
+    print('nodes identified by link length: %d of %d (the others are marked ?)' % (len(nodes) - len(rest), len(nodes)))
+    nodes = [nodes[v] if v >= 0 else dict(nodes[rest.pop()], targetname='? place not certain') for v in q]
     pos = [org(e) for e in nodes]
     if '--from' in a:
         k = a.index('--from')

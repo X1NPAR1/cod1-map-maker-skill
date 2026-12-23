@@ -37,7 +37,7 @@ for n in glob.glob(os.path.join(main, 'maps', '*.gsc')):
     mod_defs.setdefault('maps\\' + os.path.basename(n)[:-4].lower(), set()).update(
         m.lower() for m in re.findall(r'(?m)^\s*(\w+)\s*\([^()\n]*\)\s*\r?\n?\s*\{', t))
 allstock = set().union(*mod_defs.values())
-builtin = calls
+builtin = calls | {"getweaponslotclipammo"}                        # real, but unused in stock scripts (tested in game)
 KEY = set('if else for while switch return thread wait waittill waittillmatch notify endon case break continue'.split())
 mp = os.path.join(main, 'maps', level + '.map')
 mt = open(mp, encoding='latin-1').read() if os.path.exists(mp) else ''

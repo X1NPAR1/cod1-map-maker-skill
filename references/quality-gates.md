@@ -12,6 +12,8 @@ Run them side by side; together they take about a minute.
 | Hanging walls, loose pieces | `float_check.py map.bsp` | 0 over terrain, 0 islands above ground |
 | Props off the ground | `prop_drop.py map.bsp <Main> --json off.json` | every offset applied in the generator |
 | Vehicles you can walk through | `vehicle_check.py map.bsp` | 0 |
+| Flicker, nested boards | `coplanar_check.py x.map` | 0 seen from outside |
+| Border | `border_check.py x.bsp --map x.map` | closed; only road exits without a visible thing |
 | Nodes | `path_audit.py map.bsp` | 0 unreachable covers in use |
 | Light | `lightcheck.py map.bsp` | lit, after the last compile |
 

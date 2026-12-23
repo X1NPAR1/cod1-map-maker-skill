@@ -114,3 +114,26 @@ The engine attaches it to every vehicle with that model, moving or parked. Brush
 ## Intro text (stock `maps\_introscreen`)
 Not `iprintlnbold`. Three `newHudElem` lines on black: x 320, y 260 / 290 / 320, `alignX "center"`, `alignY "middle"`, `fontScale 1.75`, `sort`
 above the black one, controls frozen. Stock: text fades in 1.2 s, waits 1 s, black fades 1.5 s, then the text fades 1.5 s. Lines: place, date, time or name.
+
+## Closed house, door kick and squad rush (stock `pathfinder::kickOpenDoor`, tested in `corvelle`)
+The house door is shut until the squad arrives. When the player comes within ~380 u of it, the nearest squad member kicks it in and everybody rushes in.
+- Door: `script_brushmodel`, `spawnflags 1`, `common/origin` brush on the ROOM-SIDE corner of the opening. Script: `disconnectpaths()` at level start;
+  on the kick `connectpaths()`, `playsound ("wood_door_kick")`, `rotateyaw (+-170, 0.8)`. The leaf ends flat against the inside wall.
+- Scene spot: `node_scripted` in front of the door, 16 u outside the leaf, on the door's centre line, looking at the door (stock distance).
+- `%chateau_kickdoor1` / `%chateau_kickdoor2` (animname `generic`): `anim_reach`, `anim_single_solo`, then `waittillmatch ("single anim", "kick")`.
+  Give the kicker `magic_bullet_shield` and a 15 s limit; after it the next nearest man tries. The door must open in the end in every case.
+- Every other way in is shut too: the back door (opens at the same moment) and the ground-floor windows (a 38 u sill can be jumped): one
+  `script_brushmodel` of `common/clipplayer`, deleted on the kick. Bullets still pass.
+- The others line up left and right of the door, then each gets his OWN room (hall, kitchen, living room, store, two upstairs).
+- 3-4 Germans wait inside, spawned unseen, `pacifist` + `ignoreme` until the kick or until one is hit.
+- **Path bake:** the baked links must go through the doorway. Hide closed doors during the bake: change the class name in the .bsp entity text
+  to another word of the SAME length (`scrapt_brushmodel`), bake, change it back. The path data stays.
+- No shrub or tall weed within 140 u of the door: it hides the scene.
+
+## Tank cannon: rare and fair
+`init_noattack()` never starts the gun loop: `thread maps\_panzeriv::shoot()`. Every 13-21 s: aim at a `script_origin` 270-390 u beside the player
+(`setturrettargetent`), check with a trace that the shell lands more than 235 u from the player and 215 u from friends (blast radius 200), wait 3.5 s for the
+turret, `notify ("turret_fire")`, then aim at the player again. No shot from beyond ~2300 u (it would come out of the fog).
+
+## Vehicles arrive by road
+A truck uses the same road as the tanks, from the far end to its stop, and stops ON the road. Two stops on one road need 800 u between them.

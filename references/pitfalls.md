@@ -111,3 +111,43 @@ player. A linked player rides through `clipplayer`, so it can stand there from t
 **Ambush stop.** End the vehicle path with 3 short nodes that bend to one side (95/16, 175/58, 235/108 units forward/side). At 235 units before the
 end play the explosion 390 units in front of the truck with `earthquake (0.9, 1.8, ...)`, let it slide along the bend, then `setspeed (0, 60)`. It
 reads as a driver losing control.
+
+### Measured in `corvelle` (2026-12)
+- `println` and script errors appear only with `+set developer_script 1`. A test without it proves nothing.
+- "too many visible models (more than 2045)": thousands of grass models. `setCullFog` with a far distance (4700) removes everything behind it.
+- A tank MG whose muzzle lies inside the tank's own collmap box never fires. Shorten the box in front of the muzzle.
+- `self.enemy` is filled at spawn from 5000 u away. Stealth needs its own test: distance by stance, view cone, `bullettrace`, shots heard.
+- Actors of stock scenes (chess, pissing) must not be deleted or killed in the loop: notify the scene's stop trigger first.
+- `giveweapon` with both slots full stops the game. The use key can pick up a gun from the ground in the same moment: check the slot in the
+  same frame as `giveweapon`.
+- More than ~40 traces in one frame gives "potential infinite loop": add `wait (0.05)`.
+- `getsubstr` and `array_combine` do not exist in CoD1. `getweaponslotclipammo` does.
+- Panzerfaust fires only when aimed: in a key test `cl_run 0` is aiming.
+- Corner stones must be deeper than the wall is thick, otherwise a see-through slit stays between them (`caulk_check` missed it; pictures showed it).
+- A car wreck with clip brushes still had 11 path links through it. Add a `script_brushmodel` (`spawnflags 1`) and `disconnectpaths()` at start.
+- An MG on a window needs an OPEN window and 60 u of free floor behind it: no curtain, no bed.
+- A check that can never fail is worthless (`bulletsInClip < 0`): provoke each check once.
+
+### Measured in the correction round of `corvelle`
+- **Built-in entity keys do not accept `undefined`**: `targetname = undefined` and `favoriteenemy = undefined` stop the script ("cannot set entity
+  builtin key/value to undefined"). Use another name; do not set `favoriteenemy` when you must clear it later.
+- `getplayerangles ()` does not exist in single player. `level.player.angles` holds the view direction.
+- Comparing with a variable that another thread sets to `undefined` fails ("pair has unmatching types"): `isdefined (x) && x == y`.
+- `disconnectpaths ()` on a `script_brushmodel` without `spawnflags 1` stops the script. This holds for fences, ruins and wrecks too.
+- `useanimtree` from a script works only for trees up to 32 entries. A small `animtrees/<name>.atr` with one animation name per line is enough.
+- **A truck's body follows its path about 200 units behind.** For an exact final direction end the path with a counter-curve, then read place and
+  angle from the log. A longer straight or a slower speed did not change the angle.
+- A stop that starts 150 units before the last node ends about 30 units short of it: slow down to 9 at 250 units, stop at 48.
+- Resampling a path with a fixed step drops the last point. Append the wanted end point yourself.
+- Some effect names mislead: `fx/cannon/woodplank.efx` is a ball of fire. `fx/impacts/woodhit_small.efx` + `fx/impacts/dusty_emlite.efx` fit a broken
+  fence. Look at each effect in a picture before you keep it.
+- A man who must reach a spot under fire needs `pathenemyfightdist 0`, or he stops half-way and fights. Give the old value back afterwards.
+- Never read the `.bsp` while a compile runs: q3map deletes it first, and the light and the paths come later.
+- Widening a stair or moving a table invalidates guard positions that were right before. Read the bake log's `in solid` lines after each layout change.
+- **The stock tank death lifts the hull.** `%PanzerIV_d` throws the whole body into the air, and a high playback rate does not help. Copy
+  `_panzeriv::kill` without the animation: set `deathmodel`, `deathfx`, `deathsound` and call `maps\_tank::kill ()`. The model
+  `vehicle_tank_PanzerIV_camo_d` without animation stands on the ground. Compare it in a picture with an intact tank next to it.
+- **A burning building needs smoke that is seen from the next yard.** Small fire effects vanish behind trees. Loop
+  `fx/smoke/gigantor_lite.efx` (0.5 s) low inside the ruin, plus flames at the windows. Take the picture from where the player stands afterwards.
+- `obstacle_woodcord` has its foot 29 below its origin. Take the seat height of every model from its bounds, not from its origin.
+- A picture taken in the first second after an explosion shows only fire. Take another 3-4 s later and log how far the wreck moved.
