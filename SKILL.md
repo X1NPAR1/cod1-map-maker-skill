@@ -113,6 +113,10 @@ levelshots/<map>.dds
 - Friendly chain before any `setgoalentity(level.player)`.
 
 ### Script
+- **Stock first.** Read the stock function to the end and use it unchanged before you build your own effect, death, door or vehicle scene.
+- **Never move a solid brush into a vehicle**: the engine lifts the vehicle. Stock wrecks are solid by themselves.
+- Read `getaiarray ()` again after every `wait`; a dead man in an old list stops the script.
+- **Measure before you blame:** log one number, change one thing, measure again.
 - `level.player` exists after `maps\_load::main()`. Modules like `_panzer`, `_bombs`, `_mg42`, `_truck` must be started by you.
 - Flags with every notify. A `wait` in every branch of every loop.
 - Look up each function, alias, model and animation in the paks before you write it. Briefs invent names.

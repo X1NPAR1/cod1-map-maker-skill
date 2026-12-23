@@ -144,9 +144,17 @@ reads as a driver losing control.
 - A man who must reach a spot under fire needs `pathenemyfightdist 0`, or he stops half-way and fights. Give the old value back afterwards.
 - Never read the `.bsp` while a compile runs: q3map deletes it first, and the light and the paths come later.
 - Widening a stair or moving a table invalidates guard positions that were right before. Read the bake log's `in solid` lines after each layout change.
-- **The stock tank death lifts the hull.** `%PanzerIV_d` throws the whole body into the air, and a high playback rate does not help. Copy
-  `_panzeriv::kill` without the animation: set `deathmodel`, `deathfx`, `deathsound` and call `maps\_tank::kill ()`. The model
-  `vehicle_tank_PanzerIV_camo_d` without animation stands on the ground. Compare it in a picture with an intact tank next to it.
+- **A destroyed tank hung 80 units in the air. The cause was my own solid brush, not the stock animation.** Moving a solid `script_brushmodel`
+  into a vehicle makes the engine push the vehicle on top of it, even after `freevehicle ()`. `linkto` and `notsolid` do not work on vehicles.
+  The stock wreck needs no brush: measured, a player dropped on it stands 118 above its origin and the wreck moves 0.
+- **`_panzeriv::init_noattack ()` already calls `_panzeriv::kill ()`.** A second call runs the death twice. Its `shoot ()` never starts,
+  because `kill ()` blocks before it: thread `_panzeriv::shoot ()` yourself.
+- Stock look of a Panzer IV death: `metal_b`, `explo_metal_rand`, a small quake, `%PanzerIV_d` on the `_d` model, one black smoke puff. No extra
+  fireball, no endless fire on the hull. Only end your own loops first (engine sound carrier, aim threads, tank MG).
+- **Measure before you blame.** I first blamed the animation from a picture and "fixed" the wrong thing twice. One log line,
+  `self.origin - old origin`, 3 s after the event found the real cause. Log the number first, then change one thing at a time.
+- **A list from `getaiarray ()` is old after every `wait`.** A man who died meanwhile stops the script ("dead entity is not an object"). It
+  shows up once in several runs. Read the list again after the `wait`, or test `isalive (ai[i])` before you use him.
 - **A burning building needs smoke that is seen from the next yard.** Small fire effects vanish behind trees. Loop
   `fx/smoke/gigantor_lite.efx` (0.5 s) low inside the ruin, plus flames at the windows. Take the picture from where the player stands afterwards.
 - `obstacle_woodcord` has its foot 29 below its origin. Take the seat height of every model from its bounds, not from its origin.

@@ -41,7 +41,7 @@ the butt in the air. Both look wrong. Hide the turret while `getturretowner ()` 
 | Complaint | Build it like this | Test | Pass |
 |---|---|---|---|
 | Destroyed tank keeps its engine and turret sound | end aim and gun loops, `clearturrettarget`, stop every loop sound, delete the sound carriers, then the stock death that ends in `freevehicle ()`. Do **not** set `nospawning`: stock `_tank::kill` then waits forever | blow each tank up while it drives **and** while its turret turns; look for live loops | none |
-| Exploding tank jumps into the air, or a tilted second tank appears | stock `_tank::kill` on the same vehicle with the destroyed model, but **without** `%PanzerIV_d` (that animation lifts the hull) | pictures 0.2, 1 and 4 s after the hit; log the wreck's movement | tracks on the ground, 0 units |
+| Exploding tank hangs in the air, or a tilted second tank appears | only the stock death (`init_noattack` sets it up): no second `kill`, no own model, no extra fire, **no solid brush moved into it** | log `origin - old origin` 3 s after the hit; drop the player on the wreck and log his height; pictures 1 and 4 s after | moved 0; player stands about 118 above; tracks on the ground |
 | Building is hit, but nothing burns | flames at the windows, `gigantor_lite` smoke column from the ruin, fire sound | picture from the place where the player stands afterwards | smoke above the trees |
 | Rocket flies through a moving tank | projectile speed is about 2800: test the path of the last frame against the tank's own box | hit each tank moving and standing | every hit counts |
 | Truck drives through the fence | the fence in its way is made of single `script_brushmodel` planks (spawnflags 1) that fly off when the truck is near | picture at the moment of contact | planks fly, sound plays |
@@ -76,8 +76,19 @@ the butt in the air. Both look wrong. Hide the turret while `getturretowner ()` 
 8. If somebody touches mouse or keys during the test, the run does not count.
 9. **Delete the old log and pictures of a test before it starts.** The summary of an earlier run looks exactly like a result of the new one.
 
+10. **The test player must stand where the mission needs him.** Mine waited in front of the house while the next step wanted him near the beacon:
+    the run stood still although the map was fine. Ask first: would a human be here now?
+11. **Run the whole mission more than once.** Errors that depend on who dies when appear in one run of several.
+
 ## 7. Order of the checks (about 3 minutes in all, side by side where possible)
 1. Generator: footprints, furniture, coplanar faces, vehicle routes. 2. `map_lint.py`, `gsccheck.py`. 3. Compile, light, bake.
 4. Together: `caulk_check`, `float_check`, `wall_check`, `vehicle_check`, `border_check`, `path_audit`, `lightcheck`. Wait until the compile is over: q3map deletes the `.bsp` first.
 5. Picture tour: every place from the complaint list from the **same** position and angle as the player's picture, then all changed places.
 6. Flow test by phases, then once from the first to the last line on the file that will be delivered.
+
+## 8. "Do it like the stock game"
+The player compares everything with the original missions. Before you build an effect, a death, a door or a vehicle scene of your own:
+1. Find the stock function (`grep` in the extracted scripts) and read it **to the end**, with every function it calls.
+2. Use it unchanged. Stop only your own additions (sounds, aim loops) before it starts.
+3. Compare in the game: same model, same sound, same duration, nothing added.
+4. Add something of your own only if the player asked for it or the stock function lacks something you **measured** (for example solidity).
