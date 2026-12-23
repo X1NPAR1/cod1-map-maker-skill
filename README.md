@@ -55,6 +55,7 @@ The rules in it were **measured in a real CoD 1.3 + CoD Tools install**: from se
 | `references/assets-sound-strings.md` | Sound alias loadspec, `.str` files, models |
 | `references/bsp-reverse-engineering.md` | The IBSP v59 format |
 | `references/enemy-spawning.md` | When, where and how enemies spawn in the stock levels, measured |
+| `references/lessons-first-time-right.md` | Mistakes of a finished city map, when to prevent each one, order of work |
 | `references/quality-gates.md` | Checks to run on every map: walls, floating pieces, planting, solid vehicles, soldier behaviour, scenes |
 | `references/testing-visual-qa.md` | Gates, pictures, flow test |
 | `references/pitfalls.md` | Symptom → cause → fix |

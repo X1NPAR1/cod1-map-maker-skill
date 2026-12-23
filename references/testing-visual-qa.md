@@ -8,7 +8,8 @@
 5. Screenshot tour. 6. Flow test. 7. User playtest.
 
 ## Starting the game from a script
-- `CoDSP.exe +set r_fullscreen 0 +set com_intro 0 +set developer 1 +set logfile 2 +devmap <map>`.
+- Path bake only: `CoDSP.exe +set r_fullscreen 0 +set com_intro 0 +set developer 1 +set logfile 2 +devmap <map>`. Pictures and play
+  tests run full screen at the monitor's size and best quality (`quality-gates.md` 8).
 - The level waits for a **mouse click** after loading. Send one, only when the game window is in front.
 - Delete `__CoDSP` before the start. End only the process you started.
 - Wait for `CL_InitCGame` in console.log, not for a number of seconds.

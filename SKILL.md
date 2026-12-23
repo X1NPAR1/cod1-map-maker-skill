@@ -15,6 +15,7 @@ CoD 1.3 + CoD Tools install: from seven custom maps, from the stock scripts in t
 ## References (read the one you need, do not guess)
 | File | When |
 |---|---|
+| `references/lessons-first-time-right.md` | **Before planning any map:** mistakes of a finished city map, when to prevent each one, the order to work in |
 | `references/planning-interview.md` | before a new map: questions, plan template, length budget |
 | `templates/reinforcement_loop.gsc` | **Soldier loop ("asker dongusu")**: squad starts with N (default 7); whenever fewer than MIN (default 4) live, one man every 2 s spawns unseen nearby and runs to cover by the player |
 | `references/enemy-spawning.md` | **When, where and how Germans spawn** in the stock levels (876 pairs measured): distance, hidden share, runs, refill, kill spawners |

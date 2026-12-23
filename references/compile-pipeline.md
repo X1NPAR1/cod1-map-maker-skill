@@ -4,7 +4,7 @@
 |---|---|---|
 | 1 | `q3map.exe -samplesize 32 <map>.map` | exit code 0, new `.bsp` and `.prt`, no `leaked`, no `not found`, no `MAX_` |
 | 2 | `q3map.exe -vis <map>.map` | exit code 0, PVS lump grew |
-| 3 | `flare.exe -sundiffusesamples 6 <map>.bsp` (`-Fast` while you work, `-Extra` at the end) | `scripts/lightcheck.py` > 0 pages |
+| 3 | `flare.exe -sundiffusesamples 6 <map>.bsp` (`-Fast` while you work, final: `-Fast -sundiffusesamples 12`, see `lessons-first-time-right.md` 2) | `scripts/lightcheck.py` > 0 pages |
 | 4 | `CoDSP.exe +set r_fullscreen 0 +set com_intro 0 +set g_connectpaths 2 +set developer 1 +set logfile 2 +devmap <map>` | console.log: `Saving paths done`; `.bsp` grew |
 
 **Delete the old `.bsp`/`.prt` first.** Otherwise a compile that never ran looks successful.
