@@ -117,6 +117,10 @@ levelshots/<map>.dds
 - **Stock first.** Read the stock function to the end and use it unchanged before you build your own effect, death, door or vehicle scene.
 - **Never move a solid brush into a vehicle**: the engine lifts the vehicle. Stock wrecks are solid by themselves.
 - **A destroyed tank must visibly explode and turn into its burnt `_d` model:** `radiusDamage`, not `dodamage` (`references/pitfalls.md`).
+- **Gates, cell doors, scene props: measure the stock brush model and rebuild it 1:1** (`references/lessons-first-time-right.md` 7).
+- **Men in a truck are linked twice** (again 0.5 s later, zero offset); the driver never gets out.
+- **Spawn men where their animation starts**; from far away they slide to it for seconds. A gunner in a truck is linked to a seat tag and re-aimed by `animscripted` at that tag (lessons 8).
+- **More than 2048 nodes = no paths saved, with a clean-looking audit.** Search the bake log for `PATH_MAX_NODES` (lessons 8).
 - **A defended house has a guard at every broken door**, a man at the windows and at each MG. Log it, look at it.
 - Read `getaiarray ()` again after every `wait`; a dead man in an old list stops the script.
 - **Measure before you blame:** log one number, change one thing, measure again.

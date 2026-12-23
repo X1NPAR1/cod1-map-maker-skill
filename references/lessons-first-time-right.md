@@ -90,3 +90,91 @@ Two maps, about sixty complaints from the player. These habits would have preven
 1. Copy all sources to a backup. 2. Sort the list: geometry, light, paths, script, sound. 3. Geometry once for all points, then one compile, one light,
 one bake. 4. Script points one by one, each with its short test. 5. Pictures from the player's coordinates. 6. The whole mission from the start on the final file.
 7. Lessons into this skill, before the next map starts.
+
+## 7. What the third map (moonlit prison camp, truck in, truck out) added
+**Copy scenes from the stock level by measuring them, not from memory.**
+- Read the stock scene's brush models before building your own door: the entity gives `"model" "*N"`, the models lump gives its brushes
+  and surfaces (extents, shaders). The powcamp gate leaf is 89 wide with a wood frame, hog wire and a barbed strip, the cell door is a
+  bar grille 64 x 108. A solid cell door lets the major's arm stick out of the steel: he chokes the guard *between the bars*.
+- `gate_doorleft/right` open with `rotateyaw (150,.5,.3,0)` / `(-135,...)`, then swing back 15 / 10 degrees.
+- Weapon from the floor: set `guy.weapon`, 1 s after the loop `guy maps\_anim::gun_leave_behind (guy, notetrack)`; the notetrack with
+  `"attach gun right"` picks it up. Do not call `PutGunInHand` yourself in between.
+
+**Men in a truck**
+- `handle_attached_guys` links with the offset of that moment (`teleport` acts a frame later). Half a second later link every man again:
+  `unlink`, `linkto (truck, guy.exittag, (0,0,0), (0,0,0))`. Without it the second boarding leaves them on the road.
+- The driver never leaves: pass `nodriverunload = 1`, never hand him over a second time. After a talking animation give him back to the
+  driver loop with `notify ("idlestop")`, then `notify ("idlereturn")`.
+- Boarding while the fight goes on: walk to `getstartorigin (tag_climbnode ..., %germantruck_guyC_climbin)`, `linkto`, `animscripted`,
+  wait for "end", then link to the seat tag. Only the named men board; everybody else keeps his squad brain.
+- Turn the parked truck round only while the player is out of sight, and early (when he enters the target building), so that it stands
+  ready on the way back.
+- Before a chase remove everybody who is far away and unseen: the actor limit leaves the pursuers' truck empty otherwise.
+
+**Doors and rooms**
+- Put path nodes by construction in the middle of every inner doorway (threshold, 38 before, 38 behind) and of every outer door.
+  A 30 u grid misses them and the room becomes an island. Draw the walkable area of each room once; a table across the aisle or a stove
+  beside the doorway shows at a glance.
+- One lock for "who kicks the door" must always be released: choose the man first, take the lock after.
+- No spawn points inside buildings with closed doors.
+
+**View**
+- A forest road needs `setCullFog` as well at night: 2856 models, limit 2045 in view, far 5600 stays below 1700.
+- The last ride: the road goes on for at least 3000 u after the fade begins, with two bends.
+- Wheeled searchlights stand on the ground, never on a tower platform.
+- Unlit bsp = full bright. Judge no picture before `flare` has run on that file.
+
+**Testing beside a user who plays**
+- Test window on the second monitor: `r_fullscreen 0`, moved by `SetWindowPos` with NOACTIVATE, focus handed back, low priority, muted.
+- Take a picture only when the game window is on top at nine points of the screen (`WindowFromPoint`); otherwise private windows end up
+  in the picture. Delete such a picture at once.
+- `sed -i` on Windows turns CRLF into LF: change one line of a finished script in Python with `rb`/`wb`.
+
+## 8. The big camp and the truck chase (what cost time, what worked)
+**Limits that fail silently**
+- `PATH_MAX_NODES` 2048 counts path, cover *and* scripted nodes. Above it the engine saves **no paths at all**, and an audit that only
+  counts "no connections" reports 0 and looks perfect. Search the bake log for `PATH_MAX_NODES` and stop. Thin the grid by graph: drop a
+  node only when its neighbours stay linked among themselves and another node stands within 125 u.
+- Find interior nodes on a bsp *without* door models. With closed doors every room is an island.
+- q3map crashes when the terrain is longer than 19,456 u on one axis (20,480 fails). Bend the road instead of lengthening it.
+- A recompiled bsp has an empty lightmap lump and shows full bright. `-onlyents` keeps it. After a full compile run `flare`, or put the
+  entities on the last lit bsp. Check the length of lump 1 before you judge a picture.
+
+**Night outdoors**
+- powcamp: ambient .09, sunlight .8, blue moon colour, pole lamps 300 `1 .8 .5`, fog `setCullFog (0, 4000, .115, .14, .185, 0)`.
+- Trees keep the moon off the road, which turns black. Put a weak blue light (235, `.5 .66 1`) every 360 u over the road, 215 u up.
+
+- Black walls behind the trees are tree curtains without light: one weak light (300) 230 u in front of each curtain near the road.
+- `hurtgentallpine` and `hurtgendeadtree` have trunks that glow blue at night; use `tree_tallfir` and `pine`.
+- Changing a model name in the generator shifts every later random position, nodes too. Rename at the very end, after all placing.
+
+**Actors that slide across the map**
+- `animscripted` moves an actor from where he stands to the anim origin over seconds. A man spawned 2000 u away was missing for 7 s while
+  his voice was already playing. Set `spawner.origin` to the seat tag before `stalingradspawn`.
+- **Gunner standing in a truck bed (stock truckride):** spawn him at the seat tag, `linkto (truck, tag, 0, 0)`, one `%crouchhide2stand`, then every
+  0.1 s `animscripted (name, truck gettagorigin (tag), (0, yaw to target, 0), %stand_aim_straight)`. That holds him upright and turns him.
+  - Never pass `self.angles`: the anim changes them, they feed back and he lies on his side (90, 0, -90).
+  - Never pass `self.origin`: he stays where he spawned, two men end up in one spot with their legs in the cab.
+  - `%crouch_aim_straight` and `%panzerfaust_crouchaim_straight` are upper-body aims, not whole poses. A carrier `script_origin` lags behind.
+  - Seats: `tag_player` centre behind the cab, `tag_guy05/07` left row +27, `tag_guy06/08` right row -32.
+- **Passenger who bobs up and down (Kubelwagen):** stock mixes `%wagon_passenger_idle` and `%wagon_passenger_idle_look`; at every change the head
+  jumps 20 u up or down (measured with `geteye ()`). `notify ("jumpingout")` ends the stock loop; then loop `%wagon_passenger_idle` alone: 20-22 u, no jump.
+- **Unarmed prisoner:** `PutGunInHand ("none")` alone is undone by the animscripts. Set `hasWeapon = false` before it and `true` at the pick-up.
+
+**Doors that burst open (powcamp)**
+- Two 56 wide leaves on the outer face, the German 24 behind and 24 beside the middle, `%chateau_kickdoor1/2`, leaves 178 degrees out in
+  0.5 s and 20 back in 0.4 s. Not every house: some never open, some on the way in, some on the way back.
+
+**A truck that chases the player's truck**
+- Start hidden behind a bend and drive by distance: 52 mph beyond 1700 u, 38 beyond 1100, 28 beyond 760, 21, then 15 below 560.
+- `notsolid ()` is a script error on a `script_vehicle`; `hide ()` works. For the crash show a `script_model` and hide the vehicle.
+- Stock order when it is hit: engine smoke, `%germantruck_truck_losecontrol`, then the roll with the sound `car_roll`, then the wreck.
+- Own passengers must not stand between the player and the pursuer: seats `tag_guy05/06` beside him, `allowedstances ("crouch")`.
+- A target that only the player may kill: large health, wait for `damage`, subtract only when the attacker is `level.player`.
+- Headlights are a small own `.efx` (sprite and light, life 110) played every 0.05 s. They make the pursuer visible at night.
+- Save the game at the moment the player sits in the truck; the fatal shot comes seconds later.
+
+**Automatic pictures without key presses**
+- `setcvar ("cl_avidemo", "20"); wait (0.05); setcvar ("cl_avidemo", "0");` makes the engine write one TGA by itself, also without focus.
+- The "click to start" screen: click while the last `cl_paused` in the log is 1, stop when it is 0. Never a fixed number of clicks.
+- An automatic player that is shown as "OK" proves nothing about the player's bullet. Test one real shot with the attack key.
