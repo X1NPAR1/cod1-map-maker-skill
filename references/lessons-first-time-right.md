@@ -164,6 +164,7 @@ one bake. 4. Script points one by one, each with its short test. 5. Pictures fro
 **Doors that burst open (powcamp)**
 - Two 56 wide leaves on the outer face, the German 24 behind and 24 beside the middle, `%chateau_kickdoor1/2`, leaves 178 degrees out in
   0.5 s and 20 back in 0.4 s. Not every house: some never open, some on the way in, some on the way back.
+  Read section 9 before you write any door.
 
 **A truck that chases the player's truck**
 - Start hidden behind a bend and drive by distance: 52 mph beyond 1700 u, 38 beyond 1100, 28 beyond 760, 21, then 15 below 560.
@@ -178,3 +179,41 @@ one bake. 4. Script points one by one, each with its short test. 5. Pictures fro
 - `setcvar ("cl_avidemo", "20"); wait (0.05); setcvar ("cl_avidemo", "0");` makes the engine write one TGA by itself, also without focus.
 - The "click to start" screen: click while the last `cl_paused` in the log is 1, stop when it is 0. Never a fixed number of clicks.
 - An automatic player that is shown as "OK" proves nothing about the player's bullet. Test one real shot with the attack key.
+
+## 9. Houses, doors, follower, stars (from the player's own run of the camp)
+**A door never opens because somebody came near.** This was the worst complaint: "every door I walk up to opens".
+- Only a German inside breaks a door, and always outwards. No distance test may call the "open" function directly. No friend kicks doors by himself.
+- Stock powcamp measured: the trigger lies 550-1320 u away from the door. The kicker is spawned at that moment behind the closed door,
+  exactly on the kick node, and starts `kick door 1/2` at once; he does not walk to it. Use 900 u on the way in, 1200 on the way back.
+- The kick position for one leaf: 45 u behind the door, facing out. For two leaves: 41 behind and 24 beside the middle.
+- A door that opens outwards has leaf and hinge on the OUTER wall face. With the hinge on the inner face it swings through the wall.
+- Fix the list before coding: which houses on the way in, which on the way back, which never. Test: log "door, distance, group" and count.
+- Houses that never open get no Germans (they would fill the actor limit) and no cover nodes (friends would try to reach them and stand still).
+- Everybody from the house comes out and hunts the player (`setgoalentity (level.player)`); he does not guard the house front.
+- The prison door on the mission path obeys the same rule. A building the player must enter may also simply stand open from the start (user's choice for Ingram's cell block).
+
+**Rooms and door fronts**: check with a script, not by eye. The camp had 55 faults.
+- Keep free: the door width plus 6 u, 112 u deep behind double doors, 80 behind single ones, 70 on both sides of inner doors, 130 in front outside
+  (lamp posts and sandbags stood there). Flood fill with a 17 u body must reach every door and room.
+- Nothing stands free in the middle of a barrack; no kitchen stove in a bunk room.
+- Beds: the pillow end belongs to the wall. `bed_bunk`: yaw 270 at the south wall, 90 at the north wall.
+- Windows of closed houses are glazed or shuttered, never open holes.
+- Nothing floats: a road barrier needs feet on the ground, posts and boards that touch them. Pieces that a truck breaks fall and stay on the road.
+  `rotateto` is lost during `movegravity`: use `rotatevelocity` and set `.angles` after landing. Keep the tilt axis along the long side of the piece.
+
+**A named companion follows smoothly** (measured: 48 of 52 s running at 190-223 u/s; before: far behind and stopping)
+- Not with the cover-to-cover brain of the squad: it makes him stop and go.
+- An ally with `setgoalentity (level.player)` ends the game ("following the sentient player ... not on a friendly chain") when the map has no
+  friendly chain. Germans may do it. For allies: `setgoalpos (player)` again whenever the player moved 70 u, checked every 0.2 s, goalradius 130.
+- `animplaybackrate = 1.2` (the engine gives each man a random 0.8-1.2; a slow one never catches up).
+- `playPainAnim = false`: a man with the bullet shield otherwise falls and crawls (`run2crawl`) at every hit. That is the "stutter" the player sees.
+- More than 420 u behind: `pacifist` and `ignoreme` true, he only runs. Closer than 260 u: both false, he fights. `pacifistwait = 0.05`.
+- Log position, speed and distance every 2 s while the test player walks the real route.
+
+**Stars on the compass**
+- Only the objective given to `objective_current (n)` shows a star. With a side goal on the way, make it current first and the main goal afterwards.
+- A brush trigger without an origin key reports (0,0,0): never use it as an objective position. Take the origin of the door model.
+
+**After geometry changes** the light takes about 4 minutes. A time limit on `flare` leaves an unlit file: light a copy (`sa_gece`), carry it over, then bake.
+
+**Cell doors** stay `notsolid ()` after opening. Making them solid again after some seconds traps whoever stands in the doorway.
