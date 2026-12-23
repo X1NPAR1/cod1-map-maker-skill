@@ -149,8 +149,9 @@ reads as a driver losing control.
   The stock wreck needs no brush: measured, a player dropped on it stands 118 above its origin and the wreck moves 0.
 - **`_panzeriv::init_noattack ()` already calls `_panzeriv::kill ()`.** A second call runs the death twice. Its `shoot ()` never starts,
   because `kill ()` blocks before it: thread `_panzeriv::shoot ()` yourself.
-- Stock look of a Panzer IV death: `metal_b`, `explo_metal_rand`, a small quake, `%PanzerIV_d` on the `_d` model, one black smoke puff. No extra
-  fireball, no endless fire on the hull. Only end your own loops first (engine sound carrier, aim threads, tank MG).
+- Stock look of a Panzer IV death: `metal_b`, `explo_metal_rand`, a small quake, `%PanzerIV_d` on the `_d` model, one black smoke puff.
+  **It is not enough on a camouflage tank** (corrected after a playtest, see "A tank must be seen to explode" below).
+  End your own loops first (engine sound carrier, aim threads, tank MG).
 - **Measure before you blame.** I first blamed the animation from a picture and "fixed" the wrong thing twice. One log line,
   `self.origin - old origin`, 3 s after the event found the real cause. Log the number first, then change one thing at a time.
 - **A list from `getaiarray ()` is old after every `wait`.** A man who died meanwhile stops the script ("dead entity is not an object"). It
@@ -159,3 +160,21 @@ reads as a driver losing control.
   `fx/smoke/gigantor_lite.efx` (0.5 s) low inside the ruin, plus flames at the windows. Take the picture from where the player stands afterwards.
 - `obstacle_woodcord` has its foot 29 below its origin. Take the seat height of every model from its bounds, not from its origin.
 - A picture taken in the first second after an explosion shows only fire. Take another 3-4 s later and log how far the wreck moved.
+
+### Measured in the last-stand round of `corvelle`
+- **A tank must be seen to explode.** Stock `_tank::kill` plays its effect at the tank's **origin**: on the ground, inside the hull. The `_camo_d`
+  model looks intact, so the player says "it only dies". Keep the stock death and add effects **above the hull**, nothing else:
+  `explosion1.efx` at +78 and `tank_explosion.efx` at +104 at once, a second `explosion1` over the engine 0.35 s later, `earthquake`, sound.
+  Then fire: `fx/fire/fireheavysmoke.efx` over the engine (+58) every 0.2 s and behind the hatch (+96) every 0.4 s, `firesmoke_col2.efx` every
+  0.6 s. Effects never move the wreck (measured 0.00); only a solid brush does.
+- **Fire played every 0.5 s and high above the deck floats in the air as separate balls.** Play it low and every 0.2 s.
+- `metal_b.efx` throws `xmodel` chunks. Playing it a second time went over the limit of 2045 visible models. The stock death already plays it once.
+- Read the `.efx` (it is text: count, life, size, model) before choosing an effect by its name.
+- **`allowstand (false)` + `allowcrouch (false)` on a linked player ends the game**: "All stances disallowed for linked player". Before you throw the
+  player to the ground, check that no scene or camera has linked him.
+- `++` works on an int only. `n = 1 + randomfloat (1); n++;` stops the script. Write `n += 1`.
+- A cover node needs its centre about 35 units from the outer wall plane. 7 units closer and the bake says `in solid`, and nobody ever
+  stands there. Read those lines: the audit tool only calls the node "unlinked".
+- **Run home under fire:** `pathenemyfightdist 0` until the man is inside, then the old value. Without it 1 of 6 was in the house after 14 s, with it
+  3 were in after 14 s and all 6 before the last shells fell.
+- `gsccheck.py` takes the `Main` folder first. "0 files, 0 errors" means that it checked nothing.

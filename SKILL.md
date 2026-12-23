@@ -51,6 +51,7 @@ CoD 1.3 + CoD Tools install: from seven custom maps, from the stock scripts in t
 | `scripts/map_lint.py file.map` | bad brushes, missing keys, broken targets, node budget |
 | `scripts/gsccheck.py <Main> <map>` | unknown functions, wrong module paths, missing models/fx, names not in the map |
 | `scripts/aliascheck.py <Main> <map> <gsc...>` | aliases that would raise "unknown sound alias" |
+| `scripts/light_carry.py old.bsp new.bsp` | keep the light of props after `q3map -onlyents` |
 | `scripts/lightcheck.py map.bsp` | is the map really lit |
 | `scripts/float_check.py map.bsp` | walls, pieces and props that do not touch the ground (gate: 0) |
 | `scripts/wall_check.py map.bsp boxes.json` | houses that lack a wall (gate: 0) |
@@ -115,6 +116,8 @@ levelshots/<map>.dds
 ### Script
 - **Stock first.** Read the stock function to the end and use it unchanged before you build your own effect, death, door or vehicle scene.
 - **Never move a solid brush into a vehicle**: the engine lifts the vehicle. Stock wrecks are solid by themselves.
+- **A destroyed tank must visibly explode:** stock death plus own fireballs and fire above the hull (`references/pitfalls.md`).
+- **A defended house has a guard at every broken door**, a man at the windows and at each MG. Log it, look at it.
 - Read `getaiarray ()` again after every `wait`; a dead man in an old list stops the script.
 - **Measure before you blame:** log one number, change one thing, measure again.
 - `level.player` exists after `maps\_load::main()`. Modules like `_panzer`, `_bombs`, `_mg42`, `_truck` must be started by you.

@@ -99,3 +99,10 @@ free line of fire and playable ground in front. Then check the result with
 two others switches AI pathing off for the whole level; treat it as an error in CoD1 as well and read the load log for
 `overlap`. Doorways are the usual place: a cover on each side plus the doorway nodes. When thinning nodes, never
 drop doorway, stair or connector nodes in favour of covers.
+
+## Door guards and window nodes in a house that is defended
+- South door, guard inside on the west jamb, facing out (270): the opening is on his **left** = `node_cover_left`. The north door mirrors it: facing 90,
+  west jamb, opening on his **right** = `node_cover_right`. Use the jamb where the open leaf does **not** rest.
+- About 43 units beside the middle of a 50-60 wide opening, 35 units from the outer wall plane.
+- Remove generated nodes within 27 units and cover nodes within 46 units of a hand-placed one, or two men get the same place.
+- Give the nodes a `targetname` and use `setgoalnode`, never `setgoalpos` on the window: only a cover node starts the cover animations.

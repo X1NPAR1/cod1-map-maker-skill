@@ -41,3 +41,9 @@
 
 `Duplicate linking nodes` and `no connections` are only warnings in bake mode but **fatal** in a
 normal load. Always do one normal `devmap` load after the bake.
+
+## Only entities or nodes changed: keep the light
+`q3map -onlyents <map>.map` rewrites the entity lump and leaves geometry, light and visibility as they are (compared lump by lump).
+It drops two things: the baked paths, and the key `lightingPrecalc` of each `misc_model` (props would turn dark or flat). So:
+1. copy the old `.bsp`; 2. generator, `q3map -onlyents`; 3. `python scripts/light_carry.py old.bsp new.bsp`; 4. bake the paths.
+About one minute instead of a full light run. Not allowed when a brush, patch or `script_brushmodel` changed (the model numbers move).
