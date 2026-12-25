@@ -215,3 +215,12 @@ reads as a driver losing control.
 - **The game takes at most 32 `+` commands.** The rest is dropped without a message, `devmap` too. Put extra `set` lines into the exec'd cfg.
 - **PowerShell names ignore case:** a new parameter `$Cfg` destroyed the `$cfg` backup of the player's config. Compare the hash of `config.cfg` before and after.
 - One unexplained start error remains (`getent (...) disconnectpaths ()` undefined twice after a full build, then 0 in all later starts): guard such calls.
+
+## Picture defects that no source file shows (measured in `valmont`)
+- **One stretched ground triangle with the wrong material.** Nothing is wrong in the `.map`: q3map rotated the vertex data of a split terrain triangle.
+  Two cells of a whole map were hit and had been there for several versions. `terrain_uv_fix.py map.bsp --fix` between q3map and flare.
+- **A thin bright slit at the foot of a house wall.** The foundation under the wall is a brush that is all `common/caulk` and its top is 1-8 units above
+  the soil, so the player sees through it. `caulk_check.py` misses strips that thin. Give every side face of a foundation whose top edge is above the soil a
+  real material (123 faces on one map), and look at wall feet from 80 units away.
+- **"The test passed" on a map without paths.** The bake step was refused because another copy of the game was open, and the scene tests still ended
+  without script errors (the finale took 321 s instead of 177 s). The bake script must retry and print a loud line when it did not run; read that line before any test.

@@ -166,3 +166,12 @@ Cause: every area was open to every other one, all bomb triggers were live from 
 - Bake paths with the gate leaves hidden (rename the class in the entity text) and place five nodes through each gate opening.
 - Stock flak crews have 1 health: keep them ignored and at high health until their gate is open.
 - When a rework removes old walls, diff old and new geometry by area. Cover walls next to a vehicle finale were lost that way and the user noticed.
+
+## Roads, walls and gates must agree (measured in `valmont`)
+Playtest complaint: "the road curves or runs straight, but a wall stands on it, and the road lies diagonal". Walls were added after the road was drawn.
+- When a wall line crosses a road, move the ROAD points and the gate together: the road passes the opening at 90 degrees (+-10) through its middle
+  (+-20 units), straight for at least 150 units on both sides.
+- The drawn road strip is narrower than the opening at the gate (half width 150 -> 124 for a 136 half opening). Otherwise it runs under the piers.
+- Several road points per bend. Two long segments that meet at a corner look broken from every angle.
+- Check in code, on the real strip width: road against walls, piers, houses, rubble and props (sandbags, lanterns, crates). Gate: 0 hits,
+  except a barricade that is meant to stand there. Then take one top view per 500 units of road and look at every picture.

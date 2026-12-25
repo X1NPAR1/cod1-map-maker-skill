@@ -57,6 +57,7 @@ CoD 1.3 + CoD Tools install: from seven custom maps, from the stock scripts in t
 | `scripts/wall_check.py map.bsp boxes.json` | houses that lack a wall (gate: 0) |
 | `scripts/caulk_check.py map.bsp [--json f]` | caulk / nodraw faces the player can see (gate: 0) |
 | `scripts/coplanar_check.py x.map` | visible faces of two brushes on one plane: flicker, nested boards (gate: 0) |
+| `scripts/terrain_uv_fix.py map.bsp [--fix]` | stretched, wrong-material ground triangles made by q3map; run after q3map, before flare (gate: 0) |
 | `scripts/border_check.py x.bsp --map x.map` | can the player walk out; invisible walls in open ground (gate: closed, only road exits) |
 | `scripts/vehicle_check.py map.bsp` | vehicles that soldiers can walk through (gate: 0) |
 | `scripts/prop_drop.py map.bsp <Main> [--json f]` | how far each prop must move to stand on the surface below it |
