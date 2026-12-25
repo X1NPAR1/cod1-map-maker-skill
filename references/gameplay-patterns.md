@@ -151,3 +151,18 @@ A truck uses the same road as the tanks, from the far end to its stop, and stops
 - **Truck finale:** use trigger on the bed -> player first -> heroes climb in -> drive. Riders fire while they see an enemy and crouch 2.5 s after the last one.
   Everyone else falls back along the road and leaves in four directions into the forest.
 - **Camera and scene tests always start with god + noclip + notarget.**
+
+## One closed district per objective (measured in `valmont`)
+Playtest complaint: "I do not know where to go or whom to kill; I reached the third flak early, blew it up, and got its objective afterwards."
+Cause: every area was open to every other one, all bomb triggers were live from the start, and garrisons spawned in every house near the player.
+- Close each objective area with straight, full-height, unbroken walls and give it ONE gate. Put a player clip above the wall. Keep houses off the wall line:
+  a house on the line is a passage (a school front had doors on both sides), so run the wall in front of it.
+- Prove it: links between zones with the gates shut must be 0. Test node pairs across the zone border, not only a picture.
+- The gate is the first half of the objective: star on the gate + "go to the gate" text, a squad man kicks it (`chateau_kickdoor1`, 14 s fallback), then
+  `objective_string` / `objective_position` move to the real target. Later bomb triggers stay `triggerOff()` until then.
+- One function `zone(origin)` in GSC and the same in Python. Germans, garrisons, reinforcements and covers are all filtered by it.
+  Otherwise men spawn behind closed gates or take cover on the wrong side of a wall.
+- "Kill everybody" objectives: move the star to the nearest living enemy of the zone and change the text when under six are left.
+- Bake paths with the gate leaves hidden (rename the class in the entity text) and place five nodes through each gate opening.
+- Stock flak crews have 1 health: keep them ignored and at high health until their gate is open.
+- When a rework removes old walls, diff old and new geometry by area. Cover walls next to a vehicle finale were lost that way and the user noticed.
