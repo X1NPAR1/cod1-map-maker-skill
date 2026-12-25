@@ -224,3 +224,10 @@ reads as a driver losing control.
   real material (123 faces on one map), and look at wall feet from 80 units away.
 - **"The test passed" on a map without paths.** The bake step was refused because another copy of the game was open, and the scene tests still ended
   without script errors (the finale took 321 s instead of 177 s). The bake script must retry and print a loud line when it did not run; read that line before any test.
+
+### Measured in the correction round of `beaurepaire`
+
+- After a scripted animation an AI can stand 0.3 units inside the floor and never walk again. Trace down after every `anim_single` and lift him 0.5 units.
+- A goal point that cannot be reached gives no error: the man simply stays. If the same index fails in every run, the point is wrong, not the man. Use only points that were reached in a test.
+- Random trees move when any road point changes (the generator rejects different samples). Keep escape routes, spawn points and the player's opening view as explicit "no tree / no bush" zones, and repeat the opening picture after every road change.
+- `stand_shoot_auto` is a blend node of the animation tree, not a file; play `stand_shoot_auto_straight`.

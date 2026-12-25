@@ -175,3 +175,13 @@ Playtest complaint: "the road curves or runs straight, but a wall stands on it, 
 - Several road points per bend. Two long segments that meet at a corner look broken from every angle.
 - Check in code, on the real strip width: road against walls, piers, houses, rubble and props (sandbags, lanterns, crates). Gate: 0 hits,
   except a barricade that is meant to stand there. Then take one top view per 500 units of road and look at every picture.
+
+## Correction round of `beaurepaire` (measured)
+
+- **Men in a moving truck bed must not run normal AI combat.** The aim/turn script fights the link and the man shakes. Link him to the seat tag, `pacifist`, and play only `animscripted` poses from the tag (`crouch_alert_A_idle`, `stand_aim_straight`, `stand_shoot_auto_straight`) with `shoot ()` calls. Keep one target up to 5 s, turn at most every 2.5 s and only above 25 degrees. Measured movement against the bed: 0.001 units. Do not use `crouchhide2stand` there, its root moves 15 units.
+- **A pick-up truck drives straight in and turns when it leaves.** One continuous path (in, park marker, loop, out). The engine steers about 300 units ahead of a bend, so keep 350+ straight units after the park marker, or it parks crooked. Log the track and test the hull.
+- **Sentries stay asleep until seen:** `pacifist` + `ignoreme`, MG on `manual`. Wake them when the player has a clear trace inside 1300 units and looks at them for 0.6 s, is closer than 600 with a clear trace, or one of them is hit.
+- **Yard defence:** friends stop following. Each one holds a cover node that faces the attack and is at least 190 units from the player; new node only when flanked or hurt.
+- **No friend left in the house:** if a follower is on another floor or far away and gets no closer for 7 s, move him unseen to the last trail point the player cannot see; if none exists, to the exit hall. One man per 0.5 s, or two land on one spot.
+- **Order gates:** switch triggers off (`triggerOff`) until their objective is active; spawn hostages at the blast, not at the first door.
+- A man who must leave a cover node under fire needs `pacifist` until he arrives, otherwise he keeps fighting from the node.
