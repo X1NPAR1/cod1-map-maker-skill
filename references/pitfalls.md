@@ -188,3 +188,30 @@ reads as a driver losing control.
 - **Run home under fire:** `pathenemyfightdist 0` until the man is inside, then the old value. Without it 1 of 6 was in the house after 14 s, with it
   3 were in after 14 s and all 6 before the last shells fell.
 - `gsccheck.py` takes the `Main` folder first. "0 files, 0 errors" means that it checked nothing.
+
+### Measured in `beaurepaire` (chateau-style rescue)
+- **Own truck kills friends.** A `script_vehicle` on a path crushes whoever stands on its lane: `onunde` test (forward < 215, side < 85) for the
+  player AND for friendlies, stop, push the men sideways with `setgoalpos`. Near the truck give friendlies a health bonus and take it back later, or a
+  mortal hero dies in one hit and the mission fails for no visible reason.
+- **A vehicle does not drive on its nodes.** It cuts corners by 40-70 units. Log `origin` and `angles` every 0.1 s in the test, then test the hull
+  (258 x 92) against the solid brushes of the .bsp. A check on the node polyline passed while the truck went through the gate wall.
+- **Mission end:** `cinematic` + `missionSuccess (next)` can leave a black screen. The last map of a chain calls `missionSuccess ("credits", false)`.
+- **Every `&"MAP_..."` string needs `precacheString`** in `main ()`; without it the game stops when the text is first shown. Let the build script fail on it.
+- **`teleport` is refused** while the player sees the man or the goal. A scripted scene that waits for an arrival needs a second way: link the man to a
+  `script_origin` and `moveto` his start point, then `unlink`.
+- **A hero with a "scene" flag never follows again** when nobody clears the flag at the end of the scene. Clear it in the last line of every scene.
+- **Nodes:** a node that overlaps more than two others, or sits twice on one point, stops the map from opening. Test the distance in the generator.
+- **Small undersides (arch, lintel) bake black.** Put a weak light near the floor in front of them. A door texture that contains an arch needs a leaf cut
+  along the arch and fixed stone in the corners; a square leaf looks half open.
+- **Unarmed man:** `hasWeapon = false`, `weapon = "none"`, `PutGunInHand ("none")` is not enough: he runs as if he held a rifle. Stock `ship` also sets
+  `run_noncombatanim` / `walk_noncombatanim` to `%unarmed_run_officer` and `standanim` to `%unarmed_standidle_officer`. In combat state set
+  `anim_combatrunanim` too, save the old value, and put it back when he takes the weapon.
+- **Coplanar pairs:** faces that look down under the ground are harmless. Read only the pairs with another normal or two different textures.
+- **Men stuck on a stair when a fight starts:** they stop to look for cover there and block everybody behind them. A man who is not on the player's
+  floor (z difference > 75) keeps following and takes cover only after he arrives.
+- **A gap without a node splits the yard:** a 140 unit passage between a hedge and sandbags had no node; soldiers walked 900 units round it. Compare the
+  network distance with the straight distance for all node pairs closer than 330 (`gecis.py`, `gecis_dis.py`).
+- **"Catch up" points must be on the right side of the building**, or the man is sent back into the house again and again.
+- **The game takes at most 32 `+` commands.** The rest is dropped without a message, `devmap` too. Put extra `set` lines into the exec'd cfg.
+- **PowerShell names ignore case:** a new parameter `$Cfg` destroyed the `$cfg` backup of the player's config. Compare the hash of `config.cfg` before and after.
+- One unexplained start error remains (`getent (...) disconnectpaths ()` undefined twice after a full build, then 0 in all later starts): guard such calls.

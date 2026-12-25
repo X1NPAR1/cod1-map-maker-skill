@@ -137,3 +137,17 @@ turret, `notify ("turret_fire")`, then aim at the player again. No shot from bey
 
 ## Vehicles arrive by road
 A truck uses the same road as the tanks, from the far end to its stop, and stops ON the road. Two stops on one road need 800 u between them.
+
+## Patterns from `beaurepaire`
+- **Follow brain (squad behind the player):** the player drops a breadcrumb every ~50 units; man *n* aims at the crumb *n* places back, so the file goes
+  through doors instead of pushing into walls. In combat each man takes a cover node near the player that no one else holds. Measured: six men stay with
+  the player and stand 50-250 units away 3 s after he stops. In a narrow scene (cells) hold the squad back until the scene is over.
+- **Mortal hero (Price):** 1000 health, no regeneration, one hit capped at 150, `ignoreme` + `pacifist` while he moves or hides, short fire from cover only.
+  Test both ends: he survives the defence, and his death fails the mission.
+- **Stock bomb door (chateau):** needs its geometry. Wall 32 thick beside the door for the man on the right, and a second arch 92 units behind it for the
+  other man. Without them one stands in the wall and one hides behind nothing.
+- **Prisoners:** they sit in the stock idle, the player opens the inward door, 2 s later they stand up with the stock "get up", run unarmed to the weapons at the
+  wall, then join. Scene pictures: empty hands, weapon still at the wall.
+- **Truck finale:** use trigger on the bed -> player first -> heroes climb in -> drive. Riders fire while they see an enemy and crouch 2.5 s after the last one.
+  Everyone else falls back along the road and leaves in four directions into the forest.
+- **Camera and scene tests always start with god + noclip + notarget.**

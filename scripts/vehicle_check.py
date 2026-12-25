@@ -33,6 +33,9 @@ for e in E:
     if e.get('classname') == 'script_brushmodel' and int(e.get('spawnflags', 0)) & 1 and e.get('model', '')[:1] == '*' and 'origin' not in e:
         q = b.models[int(e['model'][1:])]; DYN += [np.array([t[:4] for t in b.faces(i)]) for i in range(q['firstBrush'], q['firstBrush']+q['numBrushes'])]
 B += DYN
+# lump 24 is not always in entity order: map every graph index to its entity by link length, or links are drawn between the wrong points
+if nodes:
+    _id = path_audit.identify([tuple(p) for p in P], path_audit.weights(path)); P = np.array([P[v] if v >= 0 else (9e6, 9e6, 9e6) for v in _id])
 cm = {e['targetname'] for e in E if e.get('classname') == 'script_vehicle_collmap'}; bad = 0
 for e in E:
     mod = e.get('model', '').lower(); k = next((q for q in sorted(HULL, key=len, reverse=True) if q in mod), None)
